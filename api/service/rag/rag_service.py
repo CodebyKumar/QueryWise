@@ -27,7 +27,7 @@ class RAGService:
         self.max_concurrent_embeddings = 10  # Process up to 10 embeddings concurrently (Increased for speed)
         self.batch_size = 50  # Process embeddings in larger batches (Increased for speed)
 
-    async def indexing_module(self, document: Dict[str, Any]) -> List[str]:
+    async def indexing_module(self, document: Dict[str, Any]) -> Dict[str, List[str]]:
         """
         [Module: Indexing] Implements a "Small-to-Big" chunking and embedding strategy.
         Smaller, more granular chunks are embedded for retrieval, but are linked to
@@ -83,7 +83,12 @@ class RAGService:
             logger.error(f"Error in indexing module: {e}")
             return {"chunk_ids": [], "parent_ids": []}
 
-    async def pre_retrieval_module(self, query: str, api_keys: Dict[str, str] = {}) -> str:
+    async def pre_retrieval_module(
+        self,
+        query: str,
+        api_keys: Dict[str, str] | None = None,
+        temperature: float | None = None,
+    ) -> str:
         """
         [Module: Pre-Retrieval] Enhances the query using Hypothetical Document Embeddings (HyDE).
         It generates a hypothetical answer to the query, which is often semantically closer
@@ -91,6 +96,7 @@ class RAGService:
 
         Concept from Paper: Query Transformation -> HyDE (Hypothetical Document Embeddings)
         """
+        api_keys = api_keys or {}
         try:
             hyde_prompt = (
                 f"Please write a short, hypothetical passage that answers the following question. "
@@ -98,12 +104,30 @@ class RAGService:
             )
             model = api_keys.get("model", "gemini-2.5-flash")
             
-            if "groq" in model.lower() or "llama" in model.lower():
+            if (
+                "groq" in model.lower()
+                or "llama" in model.lower()
+                or model.lower().startswith(("openai/", "qwen/"))
+            ):
                 groq_key = api_keys.get("groq_api_key")
-                hypothetical_answer = await groq_service.generate_answer(hyde_prompt, api_key=groq_key)
+                hypothetical_answer = await groq_service.generate_answer(
+                    hyde_prompt,
+                    api_key=groq_key,
+                    model=model,
+                    temperature=temperature,
+                )
             else:
                 google_key = api_keys.get("google_api_key")
-                hypothetical_answer = await gemini_service.generate_answer(hyde_prompt, api_key=google_key)
+                hypothetical_answer = await gemini_service.generate_answer(
+                    hyde_prompt,
+                    api_key=google_key,
+                    model=model,
+                    temperature=temperature,
+                )
+
+            if not hypothetical_answer or not hypothetical_answer.strip():
+                logger.warning("HyDE provider returned no content; using the original query.")
+                return query
                 
             enhanced_query = f"{query}\n\n{hypothetical_answer}"
             logger.info(f"Generated hypothetical document for query: '{query}'")
@@ -112,7 +136,16 @@ class RAGService:
             logger.error(f"Error in pre-retrieval (HyDE) module: {e}")
             return query  # Fallback to original query
 
-    async def retrieval_module(self, query: str, top_k: int = 10, username: str = None, documents: List[str] = None, similarity_threshold: float = 0.3) -> List[Dict[str, Any]]:
+    async def retrieval_module(
+        self,
+        query: str,
+        top_k: int = 10,
+        username: str = None,
+        documents: List[str] = None,
+        similarity_threshold: float = 0.3,
+        namespace: str | None = None,
+        parent_collection: str | None = None,
+    ) -> List[Dict[str, Any]]:
         """
         [Module: Retrieval] Enhanced retrieval with relevance filtering and diversity.
         1. Embed the (potentially enhanced) query.
@@ -130,8 +163,17 @@ class RAGService:
                 return []
 
             # 1. Retrieve more child chunks for better coverage (we'll filter later)
-            retrieval_size = min(top_k * 2, 50)  # Cast wider net, but cap at reasonable size
-            child_results = await pinecone_service.query_vectors(query_embedding, retrieval_size, username=username, documents=documents)
+            # The controller has already applied its retrieval multiplier. Doubling
+            # here made the documented pool size inaccurate and hid the actual
+            # Pinecone workload. Keep the service bounded but honour its caller.
+            retrieval_size = min(top_k, 50)
+            child_results = await pinecone_service.query_vectors(
+                query_embedding,
+                retrieval_size,
+                username=username,
+                documents=documents,
+                namespace=namespace,
+            )
             
             if not child_results:
                 if username:
@@ -145,7 +187,7 @@ class RAGService:
             logger.info(f"RETRIEVAL DEBUG: Top 5 initial vector scores: {initial_scores}")
 
             # Dynamic thresholding: If specific documents are selected, be more lenient
-            effective_threshold = 0.15 if documents else 0.2
+            effective_threshold = 0.15 if documents else similarity_threshold
             logger.info(f"RETRIEVAL DEBUG: Using effective similarity threshold: {effective_threshold}")
 
             # 2. Filter by similarity threshold
@@ -194,7 +236,10 @@ class RAGService:
             logger.info(f"Selected {len(parent_ids)} diverse parent chunks from {len(filtered_results)} candidates")
 
             # 4. Fetch the full PARENT chunks from the document store
-            parent_chunks = await parent_chunks_service.fetch_parent_chunks(parent_ids)
+            parent_chunks = await parent_chunks_service.fetch_parent_chunks(
+                parent_ids,
+                collection_name=parent_collection,
+            )
             
             if not parent_chunks:
                 logger.warning("No parent chunks found in document store")

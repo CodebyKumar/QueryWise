@@ -130,7 +130,13 @@ class GroqService:
             logger.error(f"Failed to generate chat title: {e}")
             return "New Chat"
         
-    async def generate_answer(self, prompt: str, api_key: str = None, model: str = None) -> Optional[str]:
+    async def generate_answer(
+        self,
+        prompt: str,
+        api_key: str = None,
+        model: str = None,
+        temperature: Optional[float] = None,
+    ) -> Optional[str]:
         """Generates a text response based on a prompt using an async call with fallback models."""
         client = self._get_client(api_key)
         if not client:
@@ -149,11 +155,15 @@ class GroqService:
             try:
                 truncated_prompt = self.truncate_prompt_to_context_limit(prompt, model_name=selected_model)
                 usage_tracker.increment()
+                request_args = {
+                    "model": selected_model,
+                    "messages": [{"role": "user", "content": truncated_prompt}],
+                }
+                if temperature is not None:
+                    request_args["temperature"] = temperature
+
                 response = await client.chat.completions.create(
-                    model=selected_model,
-                    messages=[
-                        {"role": "user", "content": truncated_prompt}
-                    ]
+                    **request_args,
                 )
                 if response and response.choices and response.choices[0].message and response.choices[0].message.content:
                     return response.choices[0].message.content

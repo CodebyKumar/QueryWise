@@ -10,18 +10,22 @@ class ParentChunksService:
     def __init__(self):
         pass
 
-    async def get_collection(self):
+    async def get_collection(self, collection_name: Optional[str] = None):
         if database_service.db is None:
             await database_service.connect()
-        return database_service.db.parent_chunks
+        return database_service.db[collection_name or "parent_chunks"]
     
-    async def store_parent_chunks(self, parent_chunks: List[Dict[str, Any]]) -> bool:
+    async def store_parent_chunks(
+        self,
+        parent_chunks: List[Dict[str, Any]],
+        collection_name: Optional[str] = None,
+    ) -> bool:
         """Store parent chunks in MongoDB."""
         try:
             if not parent_chunks:
                 return True
                 
-            collection = await self.get_collection()
+            collection = await self.get_collection(collection_name)
             
             # Use chunks id as _id for deduplication
             ops = []
@@ -50,13 +54,17 @@ class ParentChunksService:
             logger.error(f"Error storing parent chunks: {e}")
             return False
 
-    async def fetch_parent_chunks(self, parent_ids: List[str]) -> Dict[str, Dict[str, Any]]:
+    async def fetch_parent_chunks(
+        self,
+        parent_ids: List[str],
+        collection_name: Optional[str] = None,
+    ) -> Dict[str, Dict[str, Any]]:
         """Retrieve parent chunks from MongoDB by their IDs."""
         try:
             if not parent_ids:
                 return {}
                 
-            collection = await self.get_collection()
+            collection = await self.get_collection(collection_name)
             cursor = collection.find({"id": {"$in": parent_ids}})
             
             chunks = {}

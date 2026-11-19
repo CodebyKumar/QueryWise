@@ -62,7 +62,7 @@ class PineconeService:
             logger.error(f"Failed to initialize Pinecone client: {e}")
             return False
 
-    async def upsert_vectors(self, vectors: List[Dict[str, Any]]) -> bool:
+    async def upsert_vectors(self, vectors: List[Dict[str, Any]], namespace: Optional[str] = None) -> bool:
         """
         Upserts vectors to Pinecone.
         vectors format: [{'id': 'vec1', 'values': [0.1, ...], 'metadata': {...}}, ...]
@@ -77,7 +77,10 @@ class PineconeService:
             batch_size = 100
             for i in range(0, len(vectors), batch_size):
                 batch = vectors[i:i + batch_size]
-                self.index.upsert(vectors=batch)
+                kwargs = {"vectors": batch}
+                if namespace is not None:
+                    kwargs["namespace"] = namespace
+                self.index.upsert(**kwargs)
             
             logger.info(f"Upserted {len(vectors)} vectors to Pinecone.")
             return True
@@ -85,7 +88,14 @@ class PineconeService:
             logger.error(f"Failed to upsert vectors to Pinecone: {e}")
             return False
 
-    async def query_vectors(self, query_vector: List[float], top_k: int = 5, username: str = None, documents: List[str] = None) -> List[Dict[str, Any]]:
+    async def query_vectors(
+        self,
+        query_vector: List[float],
+        top_k: int = 5,
+        username: str = None,
+        documents: List[str] = None,
+        namespace: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
         """
         Query Pinecone index.
         """
@@ -104,11 +114,17 @@ class PineconeService:
             # If no filters, pass None (Pinecone client handles empty dict, but explicit is better)
             metadata_filter = filter_dict if filter_dict else None
 
+            query_kwargs = {
+                "vector": query_vector,
+                "top_k": top_k,
+                "include_metadata": True,
+                "filter": metadata_filter,
+            }
+            if namespace is not None:
+                query_kwargs["namespace"] = namespace
+
             results = self.index.query(
-                vector=query_vector,
-                top_k=top_k,
-                include_metadata=True,
-                filter=metadata_filter
+                **query_kwargs,
             )
             
             # Identify matches

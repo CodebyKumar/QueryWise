@@ -1,0 +1,335 @@
+{
+  "metadata": {
+    "review_status": "approved",
+    "corpus_fingerprint": "e4eac3957488c6c6b8ed7bc69b54640a4d12313cf3342c435e5e10db91594c12",
+    "generator_model": "openai/gpt-oss-20b",
+    "question_type_targets": {
+      "direct": 15,
+      "paraphrased": 15,
+      "contextual": 10
+    },
+    "review_instructions": "Verify every question, answer, source_doc, and verbatim gold_evidence. Change review_status to approved before running eval/run_eval.py."
+  },
+  "examples": [
+    {
+      "id": "direct-01",
+      "question_type": "direct",
+      "gold_evidence": "Modular RAG: Transforming RAG Systems into LEGO-like Reconfigurable Frameworks Report GitHub Issue × Title: Content selection saved.",
+      "source_doc": "modularRAG.html",
+      "question": "What is the title of the GitHub issue referenced in the evidence?",
+      "gold_answer": "Content selection saved."
+    },
+    {
+      "id": "direct-02",
+      "question_type": "direct",
+      "gold_evidence": "1 Modular RAG: Transforming RAG Systems into LEGO-like Reconfigurable Frameworks Yunfan Gao, Yun Xiong, Meng Wang, Haofen Wang Abstract—Retrieval-augmented Generation (RAG) has markedly enhanced the capabilities of Large Language Models (LLMs) in tackling knowledge-intensive tasks.",
+      "source_doc": "resrachpaper.pdf",
+      "question": "What has markedly enhanced the capabilities of Large Language Models (LLMs)?",
+      "gold_answer": "Retrieval-augmented Generation (RAG)"
+    },
+    {
+      "id": "direct-03",
+      "question_type": "direct",
+      "gold_evidence": "1 Modular RAG: Transforming RAG Systems into LEGO-like Reconfigurable Frameworks arXiv:2407.21059v1 [cs.CL] 26 Jul 2024 Yunfan Gao, Yun Xiong, Meng Wang, Haofen Wang Abstract—Retrieval-augmented Generation (RAG) has markedly enhanced the capabilities of Large Language Models (LLMs) in tackling knowledge-intensive tasks.",
+      "source_doc": "text.docx",
+      "question": "What has Retrieval-augmented Generation (RAG) markedly enhanced the capabilities of?",
+      "gold_answer": "Large Language Models (LLMs) in tackling knowledge-intensive tasks."
+    },
+    {
+      "id": "direct-04",
+      "question_type": "direct",
+      "gold_evidence": "1 Modular RAG: Transforming RAG Systems into LEGO-like Reconfigurable Frameworks arXiv:2407.21059v1 [cs.CL] 26 Jul 2024 Yunfan Gao, Yun Xiong, Meng Wang, Haofen Wang Abstract—Retrieval-augmented Generation (RAG) has markedly enhanced the capabilities of Large Language Models (LLMs) in tackling knowledge-intensive tasks.",
+      "source_doc": "text.md",
+      "question": "What has Retrieval-augmented Generation (RAG) markedly enhanced the capabilities of?",
+      "gold_answer": "Large Language Models (LLMs) in tackling knowledge-intensive tasks."
+    },
+    {
+      "id": "direct-05",
+      "question_type": "direct",
+      "gold_evidence": "1 Modular RAG: Transforming RAG Systems into LEGO-like Reconfigurable Frameworks arXiv:2407.21059v1 [cs.CL] 26 Jul 2024 Yunfan Gao, Yun Xiong, Meng Wang, Haofen Wang Abstract—Retrieval-augmented Generation (RAG) has markedly enhanced the capabilities of Large Language Models (LLMs) in tackling knowledge-intensive tasks.",
+      "source_doc": "text.txt",
+      "question": "What has Retrieval-augmented Generation (RAG) markedly enhanced the capabilities of?",
+      "gold_answer": "Large Language Models (LLMs) in tackling knowledge-intensive tasks."
+    },
+    {
+      "id": "direct-06",
+      "question_type": "direct",
+      "gold_evidence": "Describe the issue below: Description: Submit without GitHub Submit in GitHub arXiv is now an independent nonprofit!",
+      "source_doc": "modularRAG.html",
+      "question": "What is the description of the issue?",
+      "gold_answer": "Submit without GitHub Submit in GitHub arXiv is now an independent nonprofit!"
+    },
+    {
+      "id": "direct-07",
+      "question_type": "direct",
+      "gold_evidence": "The increasing demands of application scenarios have driven the evolution of RAG, leading to the integration of advanced retrievers, LLMs and other complementary technologies, which in turn has amplified the intricacy of RAG systems.",
+      "source_doc": "resrachpaper.pdf",
+      "question": "What has driven the evolution of RAG?",
+      "gold_answer": "The increasing demands of application scenarios."
+    },
+    {
+      "id": "direct-08",
+      "question_type": "direct",
+      "gold_evidence": "The increasing demands of application scenarios have driven the evolution of RAG, leading to the integration of advanced retrievers, LLMs and other complementary technologies, which in turn has amplified the intricacy of RAG systems.",
+      "source_doc": "text.docx",
+      "question": "What has driven the evolution of RAG?",
+      "gold_answer": "The increasing demands of application scenarios."
+    },
+    {
+      "id": "direct-09",
+      "question_type": "direct",
+      "gold_evidence": "The increasing demands of application scenarios have driven the evolution of RAG, leading to the integration of advanced retrievers, LLMs and other complementary technologies, which in turn has amplified the intricacy of RAG systems.",
+      "source_doc": "text.md",
+      "question": "What has driven the evolution of RAG?",
+      "gold_answer": "The increasing demands of application scenarios."
+    },
+    {
+      "id": "direct-10",
+      "question_type": "direct",
+      "gold_evidence": "The increasing demands of application scenarios have driven the evolution of RAG, leading to the integration of advanced retrievers, LLMs and other complementary technologies, which in turn has amplified the intricacy of RAG systems.",
+      "source_doc": "text.txt",
+      "question": "What has driven the evolution of RAG?",
+      "gold_answer": "The increasing demands of application scenarios."
+    },
+    {
+      "id": "direct-11",
+      "question_type": "direct",
+      "gold_evidence": "[Learn more](https://info.arxiv.org/about) × [Back to arXiv](https://arxiv.org/) [Why HTML?](https://info.arxiv.org/about/accessible_HTML.html) [Report Issue](https://arxiv.org/html/2407.21059v1#) [Back to Abstract](https://arxiv.org/abs/2407.21059v1) [Download PDF](https://arxiv.org/pdf/2407.21059v1) [](javascript:toggleNavTOC();) [](javascript:toggleReadingMode();) [Abstract](https://arxiv.org/html/2407.21059v1#abstract1) [IIntroduction](https://arxiv.org/html/2407.21059v1#S1) [IIRelated Work](https://arxiv.org/html/2407.21059v1#S2) [IIIFramework and notation](https://arxiv.org/html/2407.21059v1#S3) [IVModule and Operator](https://arxiv.org/html/2407.21059v1#S4) [IV-AIndexing](https://arxiv.org/html/2407.21059v1#S4.SS1) [IV-A1Chunk Optimization](https://arxiv.org/html/2407.21059v1#S4.SS1.SSS1) [IV-A2Structure Organization](https://arxiv.org/html/2407.21059v1#S4.SS1.SSS2) [IV-BPre-retrieval](https://arxiv.org/html/2407.21059v1#S4.SS2) [IV-B1Query Expansion](https://arxiv.org/html/2407.21059v1#S4.SS2.SSS1) [IV-B2Query Transformation](https://arxiv.org/html/2407.21059v1#S4.SS2.SSS2) [IV-B3Query Construction](https://arxiv.org/html/2407.21059v1#S4.SS2.SSS3) [IV-CRetrieval](https://arxiv.org/html/2407.21059v1#S4.SS3) [IV-C1Retriever Selection](https://arxiv.org/html/2407.21059v1#S4.SS3.SSS1) [IV-C2Retriever Fine-tuning](https://arxiv.org/html/2407.21059v1#S4.SS3.SSS2) [IV-DPost-retrieval](https://arxiv.org/html/2407.21059v1#S4.SS4) [IV-D1Rerank](https://arxiv.org/html/2407.21059v1#S4.SS4.SSS1) [IV-D2Compression](https://arxiv.org/html/2407.21059v1#S4.SS4.SSS2) [IV-D3Selection](https://arxiv.org/html/2407.21059v1#S4.SS4.SSS3) [IV-EGeneration](https://arxiv.org/html/2407.21059v1#S4.SS5) [IV-E1Generator Fine-tuning](https://arxiv.org/html/2407.21059v1#S4.SS5.SSS1) [IV-E2Verification](https://arxiv.org/html/2407.21059v1#S4.SS5.SSS2) [IV-FOrchestration](https://arxiv.org/html/2407.21059v1#S4.SS6) [IV-F1Routing](https://arxiv.org/html/2407.21059v1#S4.SS6.SSS1) [IV-F2Scheduling](https://arxiv.org/html/2407.21059v1#S4.SS6.SSS2) [IV-F3Fusion](https://arxiv.org/html/2407.21059v1#S4.SS6.SSS3) [VRAG Flow and Flow Pattern](https://arxiv.org/html/2407.21059v1#S5) [V-ALinear Pattern](https://arxiv.org/html/2407.21059v1#S5.SS1) [V-BConditional Pattern](https://arxiv.org/html/2407.21059v1#S5.SS2) [V-CBranching](https://arxiv.org/html/2407.21059v1#S5.SS3) [V-DLoop Pattern](https://arxiv.org/html/2407.21059v1#S5.SS4) [V-ETuning Pattern](https://arxiv.org/html/2407.21059v1#S5.SS5) [V-E1Retriever FT](https://arxiv.org/html/2407.21059v1#S5.SS5.SSS1) [V-E2Generator FT](https://arxiv.org/html/2407.21059v1#S5.SS5.SSS2) [V-E3Dual FT](https://arxiv.org/html/2407.21059v1#S5.SS5.SSS3) [VIDiscussion](https://arxiv.org/html/2407.21059v1#S6) [VI-AOpportunities in Modular RAG](https://arxiv.org/html/2407.21059v1#S6.SS1) [VI-BCompatibility with new methods](https://arxiv.org/html/2407.21059v1#S6.SS2) [VI-B1Recombination of the current modules](https://arxiv.org/html/2407.21059v1#S6.SS2.SSS1) [VI-B2New flow without adding new operators.](https://arxiv.org/html/2407.21059v1#S6.SS2.SSS2) [VI-B3New flow derived from new operators.](https://arxiv.org/html/2407.21059v1#S6.SS2.SSS3) [VIIConclusion](https://arxiv.org/html/2407.21059v1#S7) [References](https://arxiv.org/html/2407.21059v1#bib) [License: arXiv.org perpetual non-exclusive license](https://info.arxiv.org/help/license/index.html#licenses-available) arXiv:2407.21059v1 [cs.CL] 26 Jul 2024 Modular RAG: Transforming RAG Systems into LEGO-like Reconfigurable Frameworks Yunfan Gao Yun Xiong Meng Wang Haofen Wang † † thanks: Yunfan Gao is with Shanghai Research Institute for Intelligent Autonomous Systems, Tongji University, Shanghai, 201210, China.",
+      "source_doc": "modularRAG.html",
+      "question": "What is the arXiv identifier of the paper?",
+      "gold_answer": "arXiv:2407.21059v1"
+    },
+    {
+      "id": "direct-12",
+      "question_type": "direct",
+      "gold_evidence": "However, the rapid advancements are outpacing the foundational RAG paradigm, with many methods struggling to be unified under the process of “retrieve-then-generate”.",
+      "source_doc": "resrachpaper.pdf",
+      "question": "What process are many methods struggling to be unified under?",
+      "gold_answer": "retrieve-then-generate"
+    },
+    {
+      "id": "direct-13",
+      "question_type": "direct",
+      "gold_evidence": "However, the rapid advancements are outpacing the foundational RAG paradigm, with many methods struggling to be unified under the process of “retrieve-then-generate”.",
+      "source_doc": "text.docx",
+      "question": "What process are many methods struggling to be unified under?",
+      "gold_answer": "retrieve-then-generate"
+    },
+    {
+      "id": "direct-14",
+      "question_type": "direct",
+      "gold_evidence": "However, the rapid advancements are outpacing the foundational RAG paradigm, with many methods struggling to be unified under the process of “retrieve-then-generate”.",
+      "source_doc": "text.md",
+      "question": "What process are many methods struggling to be unified under?",
+      "gold_answer": "retrieve-then-generate"
+    },
+    {
+      "id": "direct-15",
+      "question_type": "direct",
+      "gold_evidence": "However, the rapid advancements are outpacing the foundational RAG paradigm, with many methods struggling to be unified under the process of “retrieve-then-generate”.",
+      "source_doc": "text.txt",
+      "question": "What process are many methods struggling to be unified under?",
+      "gold_answer": "retrieve-then-generate"
+    },
+    {
+      "id": "paraphrased-01",
+      "question_type": "paraphrased",
+      "gold_evidence": "Yun Xiong is with Shanghai Key Laboratory of Data Science, School of Computer Science, Fudan University, Shanghai, 200438, China.",
+      "source_doc": "modularRAG.html",
+      "question": "Which research lab and university is Yun Xiong affiliated with?",
+      "gold_answer": "Shanghai Key Laboratory of Data Science, School of Computer Science, Fudan University, Shanghai, 200438, China"
+    },
+    {
+      "id": "paraphrased-02",
+      "question_type": "paraphrased",
+      "gold_evidence": "In this context, this paper examines the limitations of the existing RAG paradigm and introduces the modular RAG framework.",
+      "source_doc": "resrachpaper.pdf",
+      "question": "What new approach does the paper propose to address shortcomings in the current RAG system?",
+      "gold_answer": "the modular RAG framework"
+    },
+    {
+      "id": "paraphrased-03",
+      "question_type": "paraphrased",
+      "gold_evidence": "In this context, this paper examines the limitations of the existing RAG paradigm and introduces the modular RAG framework.",
+      "source_doc": "text.docx",
+      "question": "What does the paper investigate about the current RAG model and what does it propose?",
+      "gold_answer": "It examines the limitations of the existing RAG paradigm and introduces the modular RAG framework."
+    },
+    {
+      "id": "paraphrased-04",
+      "question_type": "paraphrased",
+      "gold_evidence": "In this context, this paper examines the limitations of the existing RAG paradigm and introduces the modular RAG framework.",
+      "source_doc": "text.md",
+      "question": "What does the paper investigate about the current RAG approach and what does it propose?",
+      "gold_answer": "examines the limitations of the existing RAG paradigm and introduces the modular RAG framework."
+    },
+    {
+      "id": "paraphrased-05",
+      "question_type": "paraphrased",
+      "gold_evidence": "In this context, this paper examines the limitations of the existing RAG paradigm and introduces the modular RAG framework.",
+      "source_doc": "text.txt",
+      "question": "What does the paper investigate about the current RAG model and what does it propose?",
+      "gold_answer": "It examines the limitations of the existing RAG paradigm and introduces the modular RAG framework."
+    },
+    {
+      "id": "paraphrased-06",
+      "question_type": "paraphrased",
+      "gold_evidence": "Meng Wang and Haofen Wang are with College of Design and Innovation, Tongji University, Shanghai, 20092, China.",
+      "source_doc": "modularRAG.html",
+      "question": "Where are Meng Wang and Haofen Wang employed?",
+      "gold_answer": "College of Design and Innovation, Tongji University, Shanghai, 20092, China."
+    },
+    {
+      "id": "paraphrased-07",
+      "question_type": "paraphrased",
+      "gold_evidence": "By decomposing complex RAG systems into independent modules and specialized operators, it facilitates a highly reconfigurable framework.",
+      "source_doc": "resrachpaper.pdf",
+      "question": "What does breaking down complex RAG systems into independent modules and specialized operators enable?",
+      "gold_answer": "it facilitates a highly reconfigurable framework."
+    },
+    {
+      "id": "paraphrased-08",
+      "question_type": "paraphrased",
+      "gold_evidence": "By decomposing complex RAG systems into independent modules and specialized operators, it facilitates a highly reconfigurable framework.",
+      "source_doc": "text.docx",
+      "question": "What does breaking down complex RAG systems into independent modules and specialized operators enable?",
+      "gold_answer": "it facilitates a highly reconfigurable framework."
+    },
+    {
+      "id": "paraphrased-09",
+      "question_type": "paraphrased",
+      "gold_evidence": "By decomposing complex RAG systems into independent modules and specialized operators, it facilitates a highly reconfigurable framework.",
+      "source_doc": "text.md",
+      "question": "What does breaking down complex RAG systems into independent modules and specialized operators enable?",
+      "gold_answer": "it facilitates a highly reconfigurable framework."
+    },
+    {
+      "id": "paraphrased-10",
+      "question_type": "paraphrased",
+      "gold_evidence": "By decomposing complex RAG systems into independent modules and specialized operators, it facilitates a highly reconfigurable framework.",
+      "source_doc": "text.txt",
+      "question": "What does breaking down complex RAG systems into independent modules and specialized operators enable?",
+      "gold_answer": "it facilitates a highly reconfigurable framework."
+    },
+    {
+      "id": "paraphrased-11",
+      "question_type": "paraphrased",
+      "gold_evidence": "(Corresponding author: Haofen Wang.",
+      "source_doc": "modularRAG.html",
+      "question": "Who is the main contact for this paper?",
+      "gold_answer": "Haofen Wang"
+    },
+    {
+      "id": "paraphrased-12",
+      "question_type": "paraphrased",
+      "gold_evidence": "Modular RAG transcends the traditional linear architecture, embracing a more advanced design that integrates routing, scheduling, and fusion mechanisms.",
+      "source_doc": "resrachpaper.pdf",
+      "question": "Which components are integrated in the advanced design of Modular RAG?",
+      "gold_answer": "routing, scheduling, and fusion mechanisms"
+    },
+    {
+      "id": "paraphrased-13",
+      "question_type": "paraphrased",
+      "gold_evidence": "Modular RAG transcends the traditional linear architecture, embracing a more advanced design that integrates routing, scheduling, and fusion mechanisms.",
+      "source_doc": "text.docx",
+      "question": "Which components are integrated in the advanced design of Modular RAG?",
+      "gold_answer": "routing, scheduling, and fusion mechanisms"
+    },
+    {
+      "id": "paraphrased-14",
+      "question_type": "paraphrased",
+      "gold_evidence": "Modular RAG transcends the traditional linear architecture, embracing a more advanced design that integrates routing, scheduling, and fusion mechanisms.",
+      "source_doc": "text.md",
+      "question": "Which components are integrated in the advanced design of Modular RAG?",
+      "gold_answer": "routing, scheduling, and fusion mechanisms"
+    },
+    {
+      "id": "paraphrased-15",
+      "question_type": "paraphrased",
+      "gold_evidence": "Modular RAG transcends the traditional linear architecture, embracing a more advanced design that integrates routing, scheduling, and fusion mechanisms.",
+      "source_doc": "text.txt",
+      "question": "Which components are integrated in the advanced design of Modular RAG?",
+      "gold_answer": "routing, scheduling, and fusion mechanisms"
+    },
+    {
+      "id": "contextual-01",
+      "question_type": "contextual",
+      "gold_evidence": "E-mail: carter.whfcarter@gmail.com) Abstract Retrieval-augmented Generation (RAG) has markedly enhanced the capabilities of Large Language Models (LLMs) in tackling knowledge-intensive tasks. The increasing demands of application scenarios have driven the evolution of RAG, leading to the integration of advanced retrievers, LLMs and other complementary technologies, which in turn has amplified the intricacy of RAG systems. However, the rapid advancements are outpacing the foundational RAG paradigm, with many methods struggling to be unified under the process of “retrieve-then-generate”.",
+      "source_doc": "modularRAG.html",
+      "question": "What has driven the evolution of RAG, and what challenge has arisen due to rapid advancements?",
+      "gold_answer": "The increasing demands of application scenarios have driven the evolution of RAG, and rapid advancements are outpacing the foundational RAG paradigm, with many methods struggling to be unified under the process of “retrieve-then-generate”."
+    },
+    {
+      "id": "contextual-02",
+      "question_type": "contextual",
+      "gold_evidence": "Drawing on extensive research, this paper further identifies prevalent RAG patterns—linear, conditional, branching, and looping—and offers a comprehensive analysis of their respective implementation nuances. Modular RAG presents innovative opportunities for the conceptualization and deployment of RAG systems. Finally, the paper explores the potential emergence of new operators and paradigms, establishing a solid theoretical foundation and a practical roadmap for the continued evolution and practical deployment of RAG technologies.",
+      "source_doc": "resrachpaper.pdf",
+      "question": "Which RAG patterns are identified in the paper, and what opportunities does modular RAG present for their deployment?",
+      "gold_answer": "The paper identifies linear, conditional, branching, and looping RAG patterns, and modular RAG presents innovative opportunities for the conceptualization and deployment of RAG systems."
+    },
+    {
+      "id": "contextual-03",
+      "question_type": "contextual",
+      "gold_evidence": "Drawing on extensive research, this paper further identifies prevalent RAG patterns—linear, conditional, branching, and looping—and offers a comprehensive analysis of their respective implementation nuances. Modular RAG presents innovative opportunities for the conceptualization and deployment of RAG systems. Finally, the paper explores the potential emergence of new operators and paradigms, establishing a solid theoretical foundation and a practical roadmap for the continued evolution and practical deployment of RAG technologies.",
+      "source_doc": "text.docx",
+      "question": "Which RAG patterns are identified in the paper, and what opportunities does modular RAG present for their deployment?",
+      "gold_answer": "The paper identifies linear, conditional, branching, and looping RAG patterns, and modular RAG presents innovative opportunities for the conceptualization and deployment of RAG systems."
+    },
+    {
+      "id": "contextual-04",
+      "question_type": "contextual",
+      "gold_evidence": "Drawing on extensive research, this paper further identifies prevalent RAG patterns—linear, conditional, branching, and looping—and offers a comprehensive analysis of their respective implementation nuances. Modular RAG presents innovative opportunities for the conceptualization and deployment of RAG systems. Finally, the paper explores the potential emergence of new operators and paradigms, establishing a solid theoretical foundation and a practical roadmap for the continued evolution and practical deployment of RAG technologies.",
+      "source_doc": "text.md",
+      "question": "Which RAG patterns are identified in the paper, and what opportunities does modular RAG present for their deployment?",
+      "gold_answer": "The paper identifies linear, conditional, branching, and looping RAG patterns, and modular RAG presents innovative opportunities for the conceptualization and deployment of RAG systems."
+    },
+    {
+      "id": "contextual-05",
+      "question_type": "contextual",
+      "gold_evidence": "Drawing on extensive research, this paper further identifies prevalent RAG patterns—linear, conditional, branching, and looping—and offers a comprehensive analysis of their respective implementation nuances. Modular RAG presents innovative opportunities for the conceptualization and deployment of RAG systems. Finally, the paper explores the potential emergence of new operators and paradigms, establishing a solid theoretical foundation and a practical roadmap for the continued evolution and practical deployment of RAG technologies.",
+      "source_doc": "text.txt",
+      "question": "Which RAG patterns are identified in the paper, and what opportunities does modular RAG present for their deployment?",
+      "gold_answer": "The paper identifies linear, conditional, branching, and looping RAG patterns, and modular RAG presents innovative opportunities for the conceptualization and deployment of RAG systems."
+    },
+    {
+      "id": "contextual-06",
+      "question_type": "contextual",
+      "gold_evidence": "The increasing demands of application scenarios have driven the evolution of RAG, leading to the integration of advanced retrievers, LLMs and other complementary technologies, which in turn has amplified the intricacy of RAG systems. However, the rapid advancements are outpacing the foundational RAG paradigm, with many methods struggling to be unified under the process of “retrieve-then-generate”. In this context, this paper examines the limitations of the existing RAG paradigm and introduces the modular RAG framework.",
+      "source_doc": "modularRAG.html",
+      "question": "What has driven the evolution of RAG and what challenge does this evolution present?",
+      "gold_answer": "The increasing demands of application scenarios have driven the evolution of RAG, leading to the integration of advanced retrievers, LLMs and other complementary technologies, which in turn has amplified the intricacy of RAG systems. However, the rapid advancements are outpacing the foundational RAG paradigm, with many methods struggling to be unified under the process of “retrieve-then-generate”."
+    },
+    {
+      "id": "contextual-07",
+      "question_type": "contextual",
+      "gold_evidence": "Modular RAG presents innovative opportunities for the conceptualization and deployment of RAG systems. Finally, the paper explores the potential emergence of new operators and paradigms, establishing a solid theoretical foundation and a practical roadmap for the continued evolution and practical deployment of RAG technologies. Index Terms—Retrieval-augmented generation, large language model, modular system, information retrieval I.",
+      "source_doc": "resrachpaper.pdf",
+      "question": "What opportunities does Modular RAG present, and what foundation does the paper establish for the continued evolution and practical deployment of RAG technologies?",
+      "gold_answer": "innovative opportunities for the conceptualization and deployment of RAG systems; a solid theoretical foundation and a practical roadmap for the continued evolution and practical deployment of RAG technologies."
+    },
+    {
+      "id": "contextual-08",
+      "question_type": "contextual",
+      "gold_evidence": "Modular RAG presents innovative opportunities for the conceptualization and deployment of RAG systems. Finally, the paper explores the potential emergence of new operators and paradigms, establishing a solid theoretical foundation and a practical roadmap for the continued evolution and practical deployment of RAG technologies. Index Terms—Retrieval-augmented generation, large language model, modular system, information retrieval I.",
+      "source_doc": "text.docx",
+      "question": "What opportunities does Modular RAG present, and what foundation does the paper establish for the continued evolution and practical deployment of RAG technologies?",
+      "gold_answer": "innovative opportunities for the conceptualization and deployment of RAG systems; a solid theoretical foundation and a practical roadmap for the continued evolution and practical deployment of RAG technologies."
+    },
+    {
+      "id": "contextual-09",
+      "question_type": "contextual",
+      "gold_evidence": "Modular RAG presents innovative opportunities for the conceptualization and deployment of RAG systems. Finally, the paper explores the potential emergence of new operators and paradigms, establishing a solid theoretical foundation and a practical roadmap for the continued evolution and practical deployment of RAG technologies. Index Terms—Retrieval-augmented generation, large language model, modular system, information retrieval I.",
+      "source_doc": "text.md",
+      "question": "What opportunities does Modular RAG present, and what foundation does the paper establish for the continued evolution and practical deployment of RAG technologies?",
+      "gold_answer": "innovative opportunities for the conceptualization and deployment of RAG systems; a solid theoretical foundation and a practical roadmap for the continued evolution and practical deployment of RAG technologies."
+    },
+    {
+      "id": "contextual-10",
+      "question_type": "contextual",
+      "gold_evidence": "Modular RAG presents innovative opportunities for the conceptualization and deployment of RAG systems. Finally, the paper explores the potential emergence of new operators and paradigms, establishing a solid theoretical foundation and a practical roadmap for the continued evolution and practical deployment of RAG technologies. Index Terms—Retrieval-augmented generation, large language model, modular system, information retrieval I.",
+      "source_doc": "text.txt",
+      "question": "What opportunities does Modular RAG present, and what foundation does the paper establish for the continued evolution and practical deployment of RAG technologies?",
+      "gold_answer": "innovative opportunities for the conceptualization and deployment of RAG systems; a solid theoretical foundation and a practical roadmap for the continued evolution and practical deployment of RAG technologies."
+    }
+  ]
+}

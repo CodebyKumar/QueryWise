@@ -23,7 +23,11 @@ class Settings(BaseSettings):
     groq_api_key: Optional[str] = os.getenv("GROQ_API_KEY")
     
     # Embedding Configuration
-    embedding_dim: int = int(os.getenv("EMBEDDING_DIM", "768"))  # For FastEmbed (BGE Base)
+    # Both text-embedding-004 (when explicitly requested at this size) and the
+    # FastEmbed fallback used by EmbeddingService produce 384-dimensional vectors.
+    # Keeping this default aligned prevents an index/vector dimension mismatch when
+    # EMBEDDING_DIM is absent.
+    embedding_dim: int = int(os.getenv("EMBEDDING_DIM", "384"))
     
     # Database (for future use if needed)
     database_url: Optional[str] = os.getenv("DATABASE_URL")

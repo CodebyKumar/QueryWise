@@ -1,0 +1,17 @@
+{
+  "run_timestamp_utc": "2026-11-19T06:38:59.420043+00:00",
+  "git_revision": "af90b6a8fca4fb62438df1f94d88c00ad9013d42",
+  "corpus_fingerprint": "e4eac3957488c6c6b8ed7bc69b54640a4d12313cf3342c435e5e10db91594c12",
+  "document_count": 5,
+  "question_count": 40,
+  "candidate_k": 50,
+  "hyde_model": "openai/gpt-oss-20b",
+  "naive_namespace": "eval-e4eac3957488-naive",
+  "parent_namespace": "eval-e4eac3957488-parent",
+  "parent_collection": "eval_parent_chunks_e4eac3957488",
+  "index_counts": {
+    "naive_vectors": 926,
+    "parent_vectors": 3715,
+    "parent_chunks": 506
+  }
+}

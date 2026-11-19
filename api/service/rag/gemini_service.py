@@ -128,7 +128,13 @@ class GeminiService:
         logger.info("Gemini Service initialized (stateless mode).")
         return True
 
-    async def generate_answer(self, prompt: str, api_key: str = None, model: str = None) -> Optional[str]:
+    async def generate_answer(
+        self,
+        prompt: str,
+        api_key: str = None,
+        model: str = None,
+        temperature: Optional[float] = None,
+    ) -> Optional[str]:
         """Generates a text response based on a prompt using an async call."""
         client = self._get_client(api_key)
         if not client:
@@ -143,12 +149,14 @@ class GeminiService:
         for selected_model in models_to_try:
             try:
                 usage_tracker.increment()
+                config = types.GenerateContentConfig(safety_settings=self.safety_settings)
+                if temperature is not None:
+                    config.temperature = temperature
+
                 response = await client.aio.models.generate_content(
                     model=selected_model,
                     contents=prompt,
-                    config=types.GenerateContentConfig(
-                        safety_settings=self.safety_settings
-                    )
+                    config=config,
                 )
                 if response and response.text:
                     return response.text

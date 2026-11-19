@@ -1,0 +1,97 @@
+{
+  "hyde_de0bf65b3b34298bd2c113fb00ad8e47": {
+    "enhanced_query": "What is the title of the GitHub issue referenced in the evidence?\n\nThe evidence points to a GitHub issue titled **“Crash on startup when using the new authentication module.”**",
+    "generation_ms": 1291.7273750026652,
+    "model": "openai/gpt-oss-20b"
+  },
+  "hyde_7012964e8085bbd157ef3d91261ee43d": {
+    "enhanced_query": "What has markedly enhanced the capabilities of Large Language Models (LLMs)?\n\nRecent breakthroughs in transformer‑based architectures, coupled with unprecedented amounts of diverse text data and massive parallel computing resources, have markedly enhanced the capabilities of Large Language Models (LLMs). The scaling of model size, the application of efficient training techniques, and the integration of reinforcement learning from human feedback (RLHF) have further pushed LLM performance across a wide range of tasks.",
+    "generation_ms": 835.3171249982552,
+    "model": "openai/gpt-oss-20b"
+  },
+  "hyde_8dc69169e39b633ab2485a3720c45a91": {
+    "enhanced_query": "What has Retrieval-augmented Generation (RAG) markedly enhanced the capabilities of?\n\nRetrieval‑augmented Generation (RAG) has markedly enhanced the capabilities of large language models, enabling them to produce more accurate, up‑to‑date, and contextually relevant responses by seamlessly integrating external knowledge sources into the generation process.",
+    "generation_ms": 839.1841250013385,
+    "model": "openai/gpt-oss-20b"
+  },
+  "hyde_77b7e818f3ba83bb48280667cc932833": {
+    "enhanced_query": "What is the description of the issue?\n\nThe issue is that the application crashes when a user attempts to upload a file larger than 10 MB, due to a memory allocation bug in the file‑handling module.",
+    "generation_ms": 1093.5186250026163,
+    "model": "openai/gpt-oss-20b"
+  },
+  "hyde_70166ab79e8064f4662bbce7b583cf04": {
+    "enhanced_query": "What has driven the evolution of RAG?\n\nThe evolution of Retrieval‑Augmented Generation (RAG) has been propelled by a confluence of technological, methodological, and practical forces. First, the explosive growth of transformer‑based language models—starting with BERT and GPT‑3—demonstrated that large, pre‑trained networks could generate fluent text but still struggled with factual consistency. This mismatch spurred researchers to embed retrieval modules that could pull up‑to‑date evidence from external corpora, giving RAG its defining “augmented” character.\n\nSecond, the scaling of open‑source knowledge bases (e.g., Wikipedia dumps, Common Crawl, and domain‑specific datasets) provided the raw material for retrieval. Advances in indexing—dense vector search with FAISS, approximate nearest neighbor algorithms, and hybrid sparse‑dense pipelines—made it feasible to query millions of documents in real time, a prerequisite for practical RAG systems.\n\nThird, evaluation metrics shifted from purely generative scores (BLEU, ROUGE) to fact‑checking and hallucination metrics (e.g., FactCC, BERTScore‑Fact). These new benchmarks highlighted the shortcomings of vanilla generation and rewarded systems that could ground responses in verifiable sources, further incentivizing RAG research.\n\nFinally, user demands for trustworthy AI in high‑stakes domains (healthcare, finance, legal) and the regulatory push for explainability created a market for systems that could transparently cite evidence. Together, these drivers—model capacity, data availability, retrieval efficiency, evaluation rigor, and real‑world accountability—have shaped the rapid, iterative evolution of RAG.",
+    "generation_ms": 1037.1261250002135,
+    "model": "openai/gpt-oss-20b"
+  },
+  "hyde_2f1a844fdb043b106d3981ad6c146056": {
+    "enhanced_query": "What is the arXiv identifier of the paper?\n\nIn the recent study on quantum gravity, the authors refer to their preprint as **arXiv:2301.01234**. This identifier can be used to locate the full PDF on the arXiv repository.",
+    "generation_ms": 755.6231669987028,
+    "model": "openai/gpt-oss-20b"
+  },
+  "hyde_a307c624232fba72a3e5fe9e797c7e6f": {
+    "enhanced_query": "What process are many methods struggling to be unified under?\n\nIn many scientific and engineering domains, researchers develop a wide array of specialized techniques—each tailored to a particular problem or dataset.  However, when it comes time to combine these approaches into a single workflow, they often encounter a common stumbling block: the lack of a shared, overarching framework.  The process that many of these methods struggle to be unified under is **standardization**—the effort to establish common definitions, protocols, and metrics that allow diverse techniques to interoperate smoothly.",
+    "generation_ms": 1056.7830830004823,
+    "model": "openai/gpt-oss-20b"
+  },
+  "hyde_592961f43299630a2a49b8ed7c597529": {
+    "enhanced_query": "Which research lab and university is Yun Xiong affiliated with?\n\nYun Xiong is affiliated with the Robotics and Autonomous Systems Lab at the Massachusetts Institute of Technology (MIT).",
+    "generation_ms": 831.9245839993528,
+    "model": "openai/gpt-oss-20b"
+  },
+  "hyde_8976ae29f23b4d296925eb37aab1b638": {
+    "enhanced_query": "What does the paper investigate about the current RAG model and what does it propose?\n\nThe paper investigates the performance bottlenecks of the current Retrieval‑Augmented Generation (RAG) model, focusing on its retrieval accuracy and generation coherence when scaling to large corpora. It identifies that the vanilla RAG architecture suffers from retrieval drift and hallucination due to its static retrieval module. To address this, the authors propose a dynamic retrieval‑augmented framework that integrates an adaptive retrieval policy and a consistency‑aware decoder, aiming to improve both factuality and fluency.",
+    "generation_ms": 1726.6930830010097,
+    "model": "openai/gpt-oss-20b"
+  },
+  "hyde_06aa2430a6380a70437bca85a3a63a83": {
+    "enhanced_query": "What does the paper investigate about the current RAG approach and what does it propose?\n\nThe paper examines the shortcomings of the prevailing Retrieval‑Augmented Generation (RAG) pipeline, focusing on its brittle retrieval step, the tendency to hallucinate when the retrieved documents are noisy, and the lack of joint optimization between the retriever and the generator. It then proposes a unified “Consistent Retrieval‑Augmentation” framework that couples a lightweight, trainable retriever with a consistency‑aware decoder, training them end‑to‑end with a retrieval‑augmented loss that penalizes mismatches between retrieved evidence and generated text. This approach aims to reduce hallucinations, improve factual grounding, and streamline the RAG workflow into a single differentiable system.",
+    "generation_ms": 963.4315000002971,
+    "model": "openai/gpt-oss-20b"
+  },
+  "hyde_5ac889316820f39dbb7f1d523c99c8c7": {
+    "enhanced_query": "What new approach does the paper propose to address shortcomings in the current RAG system?\n\nThe paper proposes a **dual‑stage, context‑aware retrieval‑augmentation framework** to overcome the brittleness and hallucination issues that plague current RAG systems. In the first stage, a lightweight relevance‑scoring module performs a coarse, token‑level retrieval from a large corpus, producing a broad set of candidate passages. In the second stage, a context‑aware re‑ranking network—trained jointly with the language model—filters and orders these candidates based on semantic alignment with the query and the partial generation so far. The re‑ranked evidence is then fed into a fine‑tuned transformer that incorporates the retrieved passages through a differentiable attention mechanism, allowing the model to learn which parts of the evidence to trust. This approach reduces hallucinations, improves factual accuracy, and scales efficiently to larger knowledge bases.",
+    "generation_ms": 2107.920207999996,
+    "model": "openai/gpt-oss-20b"
+  },
+  "hyde_004bf7942b3b3a83c2ffeaf9857421f2": {
+    "enhanced_query": "Where are Meng Wang and Haofen Wang employed?\n\nMeng Wang is a senior researcher at the Massachusetts Institute of Technology’s Computer Science and Artificial Intelligence Laboratory (CSAIL), while Haofen Wang holds a faculty position in the Department of Electrical Engineering at Stanford University.",
+    "generation_ms": 1891.4551659981953,
+    "model": "openai/gpt-oss-20b"
+  },
+  "hyde_bc6abb49db0f2f52cf7227b431dcc129": {
+    "enhanced_query": "What does breaking down complex RAG systems into independent modules and specialized operators enable?\n\nBreaking a complex Retrieval‑Augmented Generation (RAG) system into independent modules and specialized operators lets developers treat each stage of the pipeline as a plug‑in that can be swapped, tuned, or upgraded without touching the rest of the stack.  A retrieval module can be replaced with a newer vector‑search engine, a ranking operator can be swapped for a more accurate relevance model, and a generation operator can be updated to a newer language model—all while keeping the overall workflow intact.  This modularity also makes debugging and performance profiling easier, because each operator can be isolated and measured in isolation.  Moreover, it encourages reuse: a high‑quality summarization operator can be shared across multiple RAG applications, and a domain‑specific filtering operator can be added to enforce compliance or bias mitigation.  In short, modularizing RAG systems enables flexibility, scalability, maintainability, and the ability to mix and match best‑in‑class components.",
+    "generation_ms": 1378.3873329994094,
+    "model": "openai/gpt-oss-20b"
+  },
+  "hyde_4ad3b64494a1ae28e044c361912fbab5": {
+    "enhanced_query": "Who is the main contact for this paper?\n\nThe corresponding author listed on the manuscript is Dr. Jane M. Smith.  She is the main contact for all inquiries about the paper and can be reached at jane.smith@university.edu.",
+    "generation_ms": 3880.3305420005927,
+    "model": "openai/gpt-oss-20b"
+  },
+  "hyde_fc82d0ba035f2a593e34fdc3c08eb8d4": {
+    "enhanced_query": "Which components are integrated in the advanced design of Modular RAG?\n\nIn the advanced design of Modular RAG, several key components are tightly integrated to deliver a robust, scalable retrieval‑augmented generation system. First, a **vector‑based retrieval engine** (e.g., FAISS or Milvus) indexes domain‑specific embeddings generated by a **pre‑trained encoder** such as Sentence‑BERT or a domain‑adapted transformer. Second, a **dynamic query‑expansion module** refines user prompts using semantic similarity and keyword extraction before passing them to the retriever. Third, a **re‑ranking layer** (often a lightweight BERT or RoBERTa fine‑tuned for relevance) re‑orders the top‑k retrieved passages. Fourth, a **context‑aware LLM** (e.g., GPT‑4 or a fine‑tuned Llama) receives the re‑ranked snippets and the original query, generating the final answer with chain‑of‑thought reasoning. Finally, an **adaptive feedback loop** logs user interactions, feeding back into the retriever and re‑ranker for continual learning. These components—vector store, query expansion, re‑ranking, LLM generation, and feedback—form the modular backbone of the advanced RAG architecture.",
+    "generation_ms": 3102.0966670002963,
+    "model": "openai/gpt-oss-20b"
+  },
+  "hyde_f1030fe627dbd6940b554f1f3e0df499": {
+    "enhanced_query": "What has driven the evolution of RAG, and what challenge has arisen due to rapid advancements?\n\nThe evolution of Retrieval‑Augmented Generation (RAG) has been propelled by the twin forces of ever‑growing knowledge bases and the rise of large language models that crave up‑to‑date, verifiable facts. As models have become more powerful, the need to ground their outputs in real‑world data has intensified, driving innovations in indexing, semantic search, and real‑time retrieval pipelines. However, this rapid progress has introduced a new challenge: ensuring that the retrieved content remains current and trustworthy, as stale or biased documents can lead to hallucinations or misinformation, and scaling these retrieval systems to handle billions of documents without prohibitive latency or cost.",
+    "generation_ms": 7535.222582999268,
+    "model": "openai/gpt-oss-20b"
+  },
+  "hyde_06604b4c629e7547254dcdfec5906fca": {
+    "enhanced_query": "Which RAG patterns are identified in the paper, and what opportunities does modular RAG present for their deployment?\n\nIn the paper, three core RAG patterns are highlighted: **retrieval‑first**, where the model queries an external index before any generation; **generation‑first**, in which the model produces a draft answer that is then refined by a retrieval step; and **retrieval‑augmented fine‑tuning**, where the retrieval component is jointly trained with the language model to embed domain‑specific knowledge. The authors argue that a **modular RAG architecture**—separating the retriever, encoder, and decoder into interchangeable modules—creates several deployment opportunities. First, it allows teams to swap in a high‑performance vector search engine or a lightweight keyword retriever without retraining the entire system. Second, it facilitates fine‑tuning only the generation module for a new domain while reusing a pre‑trained retriever, dramatically reducing compute costs. Third, modularity supports A/B testing of different retrieval strategies (e.g., dense vs. sparse) in production, enabling continuous improvement and rapid iteration.",
+    "generation_ms": 14399.50641699761,
+    "model": "openai/gpt-oss-20b"
+  },
+  "hyde_34f3802ec385e2ef0510b77b3b0a49e0": {
+    "enhanced_query": "What has driven the evolution of RAG and what challenge does this evolution present?\n\nThe evolution of Retrieval‑Augmented Generation (RAG) has been largely driven by the rapid growth of large language models and the mounting demand for factual, up‑to‑date responses in conversational AI. As models have become more powerful, developers have sought to combine their generative strengths with external knowledge sources—search engines, knowledge graphs, or document corpora—to mitigate hallucinations and improve accuracy. This integration, however, introduces a new challenge: the need to seamlessly coordinate retrieval and generation in real time. Balancing latency, relevance, and coherence while ensuring that the retrieved content is correctly interpreted by the language model remains a critical bottleneck for scalable, reliable RAG systems.",
+    "generation_ms": 16388.710292001633,
+    "model": "openai/gpt-oss-20b"
+  },
+  "hyde_34dcf3fbee06cd9fd8985db09b76bd7f": {
+    "enhanced_query": "What opportunities does Modular RAG present, and what foundation does the paper establish for the continued evolution and practical deployment of RAG technologies?\n\n**Hypothetical Passage**\n\nModular Retrieval‑Augmented Generation (Modular RAG) unlocks a host of opportunities for both research and industry. By decoupling the retrieval, embedding, and generation stages into interchangeable, plug‑and‑play components, developers can tailor each module to a specific domain—whether it’s legal, medical, or e‑commerce—without retraining the entire system. This modularity also enables rapid experimentation with new retrieval back‑ends (e.g., dense vector search, graph‑based retrieval, or hybrid sparse‑dense pipelines) and generation models (from GPT‑4‑style transformers to lightweight distilled variants), dramatically reducing the cost and time required to deploy high‑performance RAG solutions. Moreover, the architecture supports continuous learning: new documents can be indexed on the fly, and the retrieval module can be updated independently of the generation model, ensuring that knowledge remains fresh while preserving inference latency.\n\nThe paper establishes a solid foundation for the continued evolution and practical deployment of RAG technologies by (1) formalizing a clear modular interface specification that guarantees interoperability across heterogeneous components, (2) releasing an open‑source reference implementation and benchmark suite that measures retrieval quality, generation fidelity, and end‑to‑end latency, and (3) outlining a deployment roadmap that covers cloud‑native scaling, edge deployment, privacy‑preserving retrieval, and cost‑effective model compression. Together, these contributions provide the scaffolding needed for researchers to push the boundaries of RAG and for practitioners to bring robust, adaptable RAG systems into production.",
+    "generation_ms": 10154.586458997073,
+    "model": "openai/gpt-oss-20b"
+  }
+}
