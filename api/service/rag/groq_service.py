@@ -152,6 +152,7 @@ class GroqService:
             models_to_try.append("llama-3.1-8b-instant")
 
         for selected_model in models_to_try:
+            yielded_content = False
             try:
                 truncated_prompt = self.truncate_prompt_to_context_limit(prompt, model_name=selected_model)
                 usage_tracker.increment()
@@ -205,11 +206,14 @@ class GroqService:
                 )
                 async for chunk in stream:
                     if chunk.choices and chunk.choices[0].delta and chunk.choices[0].delta.content:
+                        yielded_content = True
                         yield chunk.choices[0].delta.content
                 return
             except Exception as e:
                 err_msg = str(e)
                 logger.warning(f"Groq streaming model '{selected_model}' generation failed: {e}")
+                if yielded_content:
+                    raise
                 if "invalid_api_key" in err_msg.lower() or "authentication" in err_msg.lower():
                     logger.error("Invalid Groq API key detected in streaming.")
                     break

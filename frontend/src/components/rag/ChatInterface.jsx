@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { MessageBubble } from "./MessageBubble";
 import { QueryInput } from "./QueryInput";
-import { TypingIndicator } from "./TypingIndicator";
 import { ragService } from "../../services/ragService";
 import { exportService } from "../../services/exportService";
 import { useToast } from "../../hooks/useToast";
@@ -27,9 +26,11 @@ export function ChatInterface({
   const [responseStyle, setResponseStyle] = useState('auto');
   const [showExportMenu, setShowExportMenu] = useState(false);
   const messagesEndRef = useRef(null);
+  const messagesRef = useRef(messages);
   const { showToast } = useToast();
   const { user } = useAuth();
   const [showDocDropdown, setShowDocDropdown] = useState(false);
+  messagesRef.current = messages;
   
   // Persistent & Intelligent Model Selection
   const [selectedModel, setSelectedModel] = useState(() => {
@@ -81,7 +82,13 @@ export function ChatInterface({
     if (session) {
       if (session.session_id !== currentSessionId) {
         setCurrentSessionId(session.session_id);
-        setMessages(session.messages || []);
+        const hasPendingPromptForNewSession =
+          currentSessionId === null &&
+          messagesRef.current.some((message) => message.role === "user") &&
+          (!session.messages || session.messages.length === 0);
+        if (!hasPendingPromptForNewSession) {
+          setMessages(session.messages || []);
+        }
       }
     } else {
       // Virtual session state - clear messages if we switched to "New Chat"
@@ -183,47 +190,24 @@ export function ChatInterface({
         }
       );
 
-      if (onSessionUpdate) onSessionUpdate(activeSession.session_id);
+      if (onSessionUpdate) await onSessionUpdate(activeSession.session_id);
     } catch (error) {
-      console.warn("Streaming failed, attempting fallback query...", error);
-      try {
-        const response = await ragService.query(
-          query, 5, activeSession.session_id, validDocs.map(d => d.filename), responseStyle, selectedModel, dbConnected
-        );
-        if (response && response.answer) {
-          setMessages((prev) => {
-            const newArr = [...prev];
-            const lastIdx = newArr.length - 1;
-            if (lastIdx >= 0 && newArr[lastIdx].role === "assistant") {
-              newArr[lastIdx] = {
-                role: "assistant", 
-                content: response.answer, 
-                sources: response.sources || [],
-                thoughts: response.thoughts,
-                sqlQuery: response.sql_query,
-                query: query, 
-                timestamp: new Date().toISOString()
-              };
-            }
-            return newArr;
-          });
-          if (onSessionUpdate) onSessionUpdate(activeSession.session_id);
+      const apiError = error.response?.data?.detail || error.message;
+      setMessages((prev) => {
+        const newArr = [...prev];
+        const lastIdx = newArr.length - 1;
+        if (lastIdx >= 0 && newArr[lastIdx].role === "assistant") {
+          newArr[lastIdx] = {
+            role: "assistant",
+            content: `❌ **Error:** ${apiError || 'Something went wrong.'}`,
+            timestamp: new Date().toISOString(),
+            isError: true
+          };
         }
-      } catch (fallbackErr) {
-        const apiError = fallbackErr.response?.data?.detail || fallbackErr.message;
-        setMessages((prev) => {
-          const newArr = [...prev];
-          const lastIdx = newArr.length - 1;
-          if (lastIdx >= 0 && newArr[lastIdx].role === "assistant") {
-            newArr[lastIdx] = {
-              role: "assistant",
-              content: `❌ **Error:** ${apiError || 'Something went wrong.'}`,
-              timestamp: new Date().toISOString(),
-              isError: true
-            };
-          }
-          return newArr;
-        });
+        return newArr;
+      });
+      if (onSessionUpdate && activeSession) {
+        await onSessionUpdate(activeSession.session_id);
       }
     } finally {
       setIsLoading(false);
@@ -289,43 +273,28 @@ export function ChatInterface({
             }
             return newArr;
           });
-        }
+        },
+        true
       );
 
-      if (onSessionUpdate) onSessionUpdate(session.session_id);
+      if (onSessionUpdate) await onSessionUpdate(session.session_id);
     } catch (error) {
-      console.warn("Regenerate stream failed, trying fallback...", error);
-      try {
-        const response = await ragService.query(query, 5, session.session_id, validDocs.map(d => d.filename), responseStyle, selectedModel, dbConnected);
-        if (response && response.answer) {
-          setMessages((prev) => {
-            const newArr = [...prev];
-            const lastIdx = newArr.length - 1;
-            if (lastIdx >= 0 && newArr[lastIdx].role === "assistant") {
-              newArr[lastIdx] = {
-                role: "assistant", content: response.answer, sources: response.sources || [],
-                query: query, timestamp: new Date().toISOString()
-              };
-            }
-            return newArr;
-          });
-          if (onSessionUpdate) onSessionUpdate(session.session_id);
+      const apiError = error.response?.data?.detail || error.message;
+      setMessages((prev) => {
+        const newArr = [...prev];
+        const lastIdx = newArr.length - 1;
+        if (lastIdx >= 0 && newArr[lastIdx].role === "assistant") {
+          newArr[lastIdx] = {
+            role: "assistant",
+            content: `❌ **Error:** ${apiError || 'Something went wrong.'}`,
+            timestamp: new Date().toISOString(),
+            isError: true
+          };
         }
-      } catch (fallbackErr) {
-        const apiError = fallbackErr.response?.data?.detail || fallbackErr.message;
-        setMessages((prev) => {
-          const newArr = [...prev];
-          const lastIdx = newArr.length - 1;
-          if (lastIdx >= 0 && newArr[lastIdx].role === "assistant") {
-            newArr[lastIdx] = {
-              role: "assistant",
-              content: `❌ **Error:** ${apiError || 'Something went wrong.'}`,
-              timestamp: new Date().toISOString(),
-              isError: true
-            };
-          }
-          return newArr;
-        });
+        return newArr;
+      });
+      if (onSessionUpdate) {
+        await onSessionUpdate(session.session_id);
       }
     } finally {
       setIsLoading(false);
@@ -514,7 +483,6 @@ export function ChatInterface({
                 />
               );
             })}
-            {isLoading && <TypingIndicator />}
             <div ref={messagesEndRef} />
           </div>
         )}

@@ -283,13 +283,15 @@ Content-Type: application/json
 ```json
 {
   "query": "What is machine learning?",
-  "top_k": 5
+  "top_k": 5,
+  "response_style": "auto"
 }
 ```
 
 **Parameters:**
 - `query` (required): User's question
 - `top_k` (optional): Number of source documents (1-10, default: 5)
+- `response_style` (optional): `auto`, `detailed`, `balanced`, or `concise`. Defaults to `auto`.
 
 **Response (200):**
 ```json
@@ -309,6 +311,19 @@ Content-Type: application/json
 **Errors:**
 - `401` - Unauthorized
 - `500` - Query processing failed
+
+---
+
+#### `POST /rag/query-stream`
+Ask a RAG question and receive Server-Sent Events. The request accepts the same query fields as `/rag/query`, plus:
+
+- `regenerate` (optional, boolean, default: `false`): Replace the latest assistant response without adding a duplicate user turn.
+
+Events use `data: <JSON>` records with `type` set to `metadata`, `chunk`, `done`, or `error`. An `error` event includes a user-safe `message`; clients should display it rather than automatically retrying the query through `/rag/query`.
+
+For session-backed requests, the user message is saved before retrieval starts. A handled retrieval or generation failure is saved as an assistant error message so the session remains readable and retryable.
+
+Document retrieval requires a valid configured Gemini embedding key or an available FastEmbed model. Local model loading runs outside the event loop and times out after 12 seconds.
 
 ---
 

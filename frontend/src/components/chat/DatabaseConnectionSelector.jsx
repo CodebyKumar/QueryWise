@@ -154,9 +154,9 @@ export function DatabaseConnectionSelector({ dbConnected, onDbConnectedChange, o
                     <input
                       type="checkbox"
                       checked={isActive}
-                      onChange={() => {}}
+                      onChange={() => handleToggleConnection(conn)}
                       onClick={(e) => e.stopPropagation()}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 shrink-0 cursor-pointer"
+                      className="w-4 h-4 text-blue-600 border-gray-300 rounded shrink-0 cursor-pointer"
                     />
                     <div className="truncate">
                       <p className="truncate font-medium text-sm text-gray-800">{conn.name}</p>

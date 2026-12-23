@@ -18,8 +18,8 @@ class UsageTracker:
     def increment(self):
         with self._lock:
             self._count += 1
-            print(f"\n[API STATS] Total Gemini API Calls so far: {self._count}\n")
-            logger.info(f"Gemini API Call Increment. Total: {self._count}")
+            print(f"\n[API STATS] Total LLM API attempts so far: {self._count}\n")
+            logger.info(f"LLM API attempt increment. Total: {self._count}")
 
     def get_count(self):
         with self._lock:

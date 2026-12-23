@@ -12,11 +12,12 @@ class QueryRequest(BaseModel):
     query: str = Field(..., description="The user's question.")
     top_k: int = Field(5, gt=0, le=15, description="The number of source documents to return.")
     model: Optional[str] = Field("gemini-2.5-flash", description="The model to use for generation.")
-    response_style: Optional[str] = Field("auto", description="Response style: 'auto' (detect from query), 'detailed', 'concise', or 'balanced'")
+    response_style: Optional[str] = Field("auto", description="Response style: 'auto' (adapt detail to query complexity), 'detailed', 'concise', or 'balanced'")
     retrieval_multiplier: Optional[int] = Field(4, gt=1, le=10, description="Multiplier for initial retrieval pool size (retrieves top_k * multiplier before reranking)")
     db_connected: Optional[bool] = Field(False, description="Whether database querying is enabled for context.")
     connection_id: Optional[str] = Field(None, description="Optional active database connection ID.")
     selected_documents: Optional[List[str]] = Field(default=None, description="Optional list of document filenames explicitly selected by user.")
+    regenerate: bool = Field(False, description="Regenerate the latest assistant response without adding another user message.")
 
 class SourceDocument(BaseModel):
     """Schema representing a source document chunk used for the answer."""

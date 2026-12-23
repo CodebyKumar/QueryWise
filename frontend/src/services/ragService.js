@@ -48,7 +48,7 @@ export const ragService = {
     }
   },
 
-  async queryStream(queryText, topK = 5, sessionId = null, selectedDocuments = [], responseStyle = 'auto', model = 'gemini-2.5-flash', dbConnected = false, onChunk, onMetadata) {
+  async queryStream(queryText, topK = 5, sessionId = null, selectedDocuments = [], responseStyle = 'auto', model = 'gemini-2.5-flash', dbConnected = false, onChunk, onMetadata, regenerate = false) {
     try {
       let relativeUrl = '/rag/query-stream';
       const params = new URLSearchParams();
@@ -81,6 +81,7 @@ export const ragService = {
           response_style: responseStyle,
           model,
           db_connected: dbConnected,
+          regenerate,
           selected_documents: selectedDocuments
         })
       });
@@ -93,6 +94,7 @@ export const ragService = {
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
+      let completed = false;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -105,18 +107,32 @@ export const ragService = {
         for (const part of parts) {
           const trimmed = part.trim();
           if (trimmed.startsWith('data: ')) {
+            let data;
             try {
-              const data = JSON.parse(trimmed.slice(6));
-              if (data.type === 'metadata' && onMetadata) {
-                onMetadata(data);
-              } else if (data.type === 'chunk' && onChunk) {
-                onChunk(data.text);
-              }
+              data = JSON.parse(trimmed.slice(6));
             } catch (err) {
               console.error('Error parsing SSE event:', err);
+              continue;
+            }
+
+            if (data.type === 'error') {
+              const streamError = new Error(data.message || 'The chat stream failed.');
+              await reader.cancel(streamError);
+              throw streamError;
+            }
+            if (data.type === 'done') {
+              completed = true;
+            } else if (data.type === 'metadata' && onMetadata) {
+              onMetadata(data);
+            } else if (data.type === 'chunk' && onChunk) {
+              onChunk(data.text);
             }
           }
         }
+      }
+
+      if (!completed) {
+        throw new Error('The chat stream ended before the response was complete.');
       }
     } catch (error) {
       console.error('Error in ragService.queryStream:', error);

@@ -1,7 +1,8 @@
 from typing import List, Dict, Any, Tuple
+from lib.config import settings
 from service.rag.gemini_service import gemini_service
 from service.rag.groq_service import groq_service
-from service.rag.embedding_service import embedding_service
+from service.rag.embedding_service import embedding_service, EmbeddingUnavailableError
 from service.rag.pinecone_service import pinecone_service
 from service.rag.parent_chunks_service import parent_chunks_service
 from service.rag.rerank_service import rerank_service
@@ -27,7 +28,9 @@ class RAGService:
         self.max_concurrent_embeddings = 10  # Process up to 10 embeddings concurrently (Increased for speed)
         self.batch_size = 50  # Process embeddings in larger batches (Increased for speed)
 
-    async def indexing_module(self, document: Dict[str, Any]) -> Dict[str, List[str]]:
+    async def indexing_module(
+        self, document: Dict[str, Any], embedding_api_key: str | None = None
+    ) -> Dict[str, List[str]]:
         """
         [Module: Indexing] Implements a "Small-to-Big" chunking and embedding strategy.
         Smaller, more granular chunks are embedded for retrieval, but are linked to
@@ -50,9 +53,13 @@ class RAGService:
             logger.info(f"Created {len(parent_chunks)} parent chunks and {len(child_chunks)} child chunks")
             
             # 2. Generate embeddings for child chunks using async batch processing
-            vectors = await self._generate_embeddings_batch(child_chunks, clean_metadata, document)
+            vectors = await self._generate_embeddings_batch(
+                child_chunks, clean_metadata, document, embedding_api_key
+            )
             
             if not vectors:
+                if child_chunks:
+                    raise EmbeddingUnavailableError("No document embeddings were generated.")
                 logger.error("No embeddings were generated successfully")
                 return {"chunk_ids": [], "parent_ids": []}
             
@@ -79,6 +86,8 @@ class RAGService:
                 "parent_ids": [p["id"] for p in parent_chunks]
             }
             
+        except EmbeddingUnavailableError:
+            raise
         except Exception as e:
             logger.error(f"Error in indexing module: {e}")
             return {"chunk_ids": [], "parent_ids": []}
@@ -140,11 +149,12 @@ class RAGService:
         self,
         query: str,
         top_k: int = 10,
-        username: str = None,
-        documents: List[str] = None,
+        username: str | None = None,
+        documents: List[str] | None = None,
         similarity_threshold: float = 0.3,
         namespace: str | None = None,
         parent_collection: str | None = None,
+        embedding_api_key: str | None = None,
     ) -> List[Dict[str, Any]]:
         """
         [Module: Retrieval] Enhanced retrieval with relevance filtering and diversity.
@@ -157,7 +167,9 @@ class RAGService:
         Concept from Paper: Small-to-Big Retrieval + Relevance Filtering
         """
         try:
-            query_embedding = await embedding_service.get_embedding(query)
+            query_embedding = await embedding_service.get_embedding(
+                query, api_key=embedding_api_key
+            )
             if not query_embedding or len(query_embedding) == 0:
                 logger.warning("Failed to get query embedding")
                 return []
@@ -258,6 +270,8 @@ class RAGService:
             logger.info(f"Retrieved {len(enriched_chunks)} parent chunks for user '{username or 'all users'}'")
             return enriched_chunks
             
+        except EmbeddingUnavailableError:
+            raise
         except Exception as e:
             logger.error(f"Error in retrieval module: {e}")
             return []
@@ -387,7 +401,89 @@ class RAGService:
 
 
 
-    async def generation_module(self, query: str, context_chunks: List[Dict[str, Any]], chat_history: List[Dict[str, Any]] = None, document_descriptions: List[str] = None, api_keys: Dict[str, str] = {}) -> str:
+    @staticmethod
+    def _build_generation_prompt(
+        query: str,
+        context_chunks: List[Dict[str, Any]],
+        chat_history: List[Dict[str, Any]] | None,
+        document_descriptions: List[str] | None,
+        response_style: str,
+    ) -> str:
+        style_guidance = {
+            "auto": (
+                "Choose the response length based on the question. Keep simple questions brief "
+                "and add detail only when the question needs it."
+            ),
+            "detailed": (
+                "Give a thorough, well-organized explanation of the relevant details. Avoid "
+                "repeating points or adding information unrelated to the question."
+            ),
+            "concise": (
+                "Answer in a few direct sentences. Include only the information needed to "
+                "answer the question; do not add a preamble, recap, or unsolicited next steps."
+            ),
+            "balanced": (
+                "Give a direct answer followed by the most useful supporting details. Be clear "
+                "and moderately concise."
+            ),
+        }
+        selected_style = response_style if response_style in style_guidance else "auto"
+
+        history_parts = []
+        for message in (chat_history or [])[-20:]:
+            role = "User" if message.get("role") == "user" else "Assistant"
+            history_parts.append(f"{role}: {message.get('content', '')}")
+        history_section = (
+            "Previous conversation (use only to resolve references; do not repeat prior answers):\n"
+            + "\n".join(history_parts)
+            if history_parts
+            else ""
+        )
+
+        overview_section = ""
+        if document_descriptions:
+            overview_section = "Available document/database overview:\n" + "\n".join(
+                f"- {description}" for description in document_descriptions
+            )
+
+        context = "\n\n---\n\n".join(
+            chunk.get("metadata", {}).get("content", "") for chunk in context_chunks
+        )
+
+        return f"""You are a helpful assistant. Answer the user's latest question accurately and naturally.
+
+Response style: {selected_style}
+{style_guidance[selected_style]}
+
+Guidelines:
+- Use the supplied information as evidence. Do not invent facts, rows, counts, relationships, or conclusions.
+- If the information is insufficient, say what is missing instead of guessing.
+- Start with the answer. Use headings or bullets only when they improve clarity.
+- Use a Markdown table only when comparing structured values; format it as a valid table with a header and separator row. Never force a table.
+- Use standard Markdown, not HTML tags or HTML-escaped entities such as &amp; or &lt;.
+- Do not repeat previous answers or add generic follow-up offers unless requested.
+
+{history_section}
+
+{overview_section}
+
+Available information:
+{context}
+
+Latest user question:
+{query}
+
+Answer:"""
+
+    async def generation_module(
+        self,
+        query: str,
+        context_chunks: List[Dict[str, Any]],
+        chat_history: List[Dict[str, Any]] = None,
+        document_descriptions: List[str] = None,
+        api_keys: Dict[str, str] = {},
+        response_style: str = "auto",
+    ) -> str:
         """
         [Module: Generation] Generates answers optimized for TTS with adaptive detail level.
         Uses full chat history and retrieved context for context-aware responses.
@@ -403,61 +499,9 @@ class RAGService:
         try:
             model = api_keys.get("model", "gemini-2.5-flash")
             logger.info(f"Using model: {model} for generation")
-            # Build context from chunks - include ALL retrieved content
-            context_parts = [chunk.get("metadata", {}).get("content", "") for chunk in context_chunks]
-            context = "\n\n---\n\n".join(context_parts)
-            
-            # Build conversation history string - include full history for context
-            conversation_context = ""
-            if chat_history and len(chat_history) > 0:
-                # Include up to last 20 messages for better context understanding
-                recent_history = chat_history[-20:]
-                history_parts = []
-                for msg in recent_history:
-                    role = msg.get('role', 'user')
-                    content = msg.get('content', '')
-                    if role == 'user':
-                        history_parts.append(f"User: {content}")
-                    else:
-                        # Include full assistant responses for complete context
-                        history_parts.append(f"Assistant: {content}")
-                
-                conversation_context = "\n".join(history_parts)
-            
-            # Prepare document overview section
-            doc_overview = ""
-            if document_descriptions:
-                doc_overview = "DOCUMENT OVERVIEW:\n" + "\n".join([f"- {desc}" for desc in document_descriptions]) + "\n\n"
-            
-            # Unified Claude/ChatGPT-style prompt for all response styles
-            history_header = f"PREVIOUS CONVERSATION:\n{conversation_context}\n\n" if conversation_context else ""
-            
-            prompt = f"""
-You are an expert assistant. Your goal is to provide a comprehensive, well-structured answer in a natural, professional voice.
-
-### Guidelines:
-1.  **Structure is Key**: Use Markdown headers (###) to organize your response into logical sections (e.g., "Overview", "Key Details", "Analysis").
-2.  **Rich Formatting**: 
-    - **Tables**: You MUST use Markdown table syntax (e.g., `| Col1 | Col2 |` followed by `|---|---|`). Do NOT use plain text tables or tab separations.
-    - Use `Code Blocks` for technical terms, commands, or code.
-    - Use **Bold** for emphasis on important concepts.
-    - Use > Blockquotes for summaries or key takeaways.
-3.  **Be Direct**: Start with a direct answer to the question.
-4.  **Natural Flow**: Use fluid transitions between paragraphs.
-5.  **Context Use**: Base your answer STRICTLY on the "Available Information" below.
-6.  **Tone**: Professional, confident, and helpful.
-
-### Context:
-{history_header}{doc_overview}
-
-### Available Information:
-{context}
-
-### User Question:
-{query}
-
-Answer:
-"""
+            prompt = self._build_generation_prompt(
+                query, context_chunks, chat_history, document_descriptions, response_style
+            )
             
             groq_key = api_keys.get("groq_api_key") or settings.groq_api_key
             google_key = api_keys.get("google_api_key") or settings.google_api_key
@@ -489,59 +533,22 @@ Answer:
             logger.error(f"Error in generation module: {e}")
             return "I apologize, but I encountered an error while generating the answer."
 
-    async def generation_module_stream(self, query: str, context_chunks: List[Dict[str, Any]], chat_history: List[Dict[str, Any]] = None, document_descriptions: List[str] = None, api_keys: Dict[str, str] = {}):
+    async def generation_module_stream(
+        self,
+        query: str,
+        context_chunks: List[Dict[str, Any]],
+        chat_history: List[Dict[str, Any]] = None,
+        document_descriptions: List[str] = None,
+        api_keys: Dict[str, str] = {},
+        response_style: str = "auto",
+    ):
         """Streaming version of generation_module yielding token chunks."""
         try:
             model = api_keys.get("model", "gemini-2.5-flash")
             logger.info(f"Using model: {model} for streaming generation")
-            context_parts = [chunk.get("metadata", {}).get("content", "") for chunk in context_chunks]
-            context = "\n\n---\n\n".join(context_parts)
-            
-            conversation_context = ""
-            if chat_history and len(chat_history) > 0:
-                recent_history = chat_history[-20:]
-                history_parts = []
-                for msg in recent_history:
-                    role = msg.get('role', 'user')
-                    content = msg.get('content', '')
-                    if role == 'user':
-                        history_parts.append(f"User: {content}")
-                    else:
-                        history_parts.append(f"Assistant: {content}")
-                conversation_context = "\n".join(history_parts)
-            
-            doc_overview = ""
-            if document_descriptions:
-                doc_overview = "DOCUMENT OVERVIEW:\n" + "\n".join([f"- {desc}" for desc in document_descriptions]) + "\n\n"
-            
-            history_header = f"PREVIOUS CONVERSATION:\n{conversation_context}\n\n" if conversation_context else ""
-            
-            prompt = f"""
-You are an expert assistant. Your goal is to provide a comprehensive, well-structured answer in a natural, professional voice.
-
-### Guidelines:
-1.  **Structure is Key**: Use Markdown headers (###) to organize your response into logical sections (e.g., "Overview", "Key Details", "Analysis").
-2.  **Rich Formatting**: 
-    - **Tables**: You MUST use Markdown table syntax (e.g., `| Col1 | Col2 |` followed by `|---|---|`). Do NOT use plain text tables or tab separations.
-    - Use `Code Blocks` for technical terms, commands, or code.
-    - Use **Bold** for emphasis on important concepts.
-    - Use > Blockquotes for summaries or key takeaways.
-3.  **Be Direct**: Start with a direct answer to the question.
-4.  **Natural Flow**: Use fluid transitions between paragraphs.
-5.  **Context Use**: Base your answer STRICTLY on the "Available Information" below.
-6.  **Tone**: Professional, confident, and helpful.
-
-### Context:
-{history_header}{doc_overview}
-
-### Available Information:
-{context}
-
-### User Question:
-{query}
-
-Answer:
-"""
+            prompt = self._build_generation_prompt(
+                query, context_chunks, chat_history, document_descriptions, response_style
+            )
             groq_key = api_keys.get("groq_api_key") or settings.groq_api_key
             google_key = api_keys.get("google_api_key") or settings.google_api_key
             prefer_gemini = "gemini" in model.lower()
@@ -569,10 +576,12 @@ Answer:
                         yield chunk
 
             if chunk_count == 0:
-                yield "I apologize, but no active LLM provider (Groq or Gemini) is currently available to process your request. Please verify your API keys in settings."
+                raise RuntimeError(
+                    "No active LLM provider returned a response. Verify the configured API keys and model."
+                )
         except Exception as e:
             logger.error(f"Error in generation module stream: {e}")
-            yield "I apologize, but I encountered an error while generating the answer."
+            raise
     
     def _strip_markdown_for_tts(self, text: str) -> str:
         """
@@ -702,7 +711,13 @@ Answer:
         
         return text.strip()
 
-    async def _generate_embeddings_batch(self, child_chunks: List[Dict], clean_metadata: Dict, document: Dict) -> List[Dict]:
+    async def _generate_embeddings_batch(
+        self,
+        child_chunks: List[Dict],
+        clean_metadata: Dict,
+        document: Dict,
+        embedding_api_key: str | None = None,
+    ) -> List[Dict]:
         """
         Generate embeddings for child chunks using async batch processing for improved performance.
         Uses the new batch embedding method for maximum efficiency.
@@ -725,12 +740,16 @@ Answer:
         
         # Generate all embeddings in one batch call for maximum efficiency
         try:
-            embeddings = await embedding_service.get_embeddings_batch(texts)
+            embeddings = await embedding_service.get_embeddings_batch(
+                texts, api_key=embedding_api_key
+            )
             
             if not embeddings or len(embeddings) != len(child_chunks):
                 logger.error(f"Batch embedding failed: expected {len(child_chunks)}, got {len(embeddings) if embeddings else 0}")
                 # Fallback to individual processing
-                return await self._generate_embeddings_individual_fallback(child_chunks, clean_metadata, document)
+                return await self._generate_embeddings_individual_fallback(
+                    child_chunks, clean_metadata, document, embedding_api_key
+                )
             
             # Create vectors from successful embeddings
             vectors = []
@@ -754,12 +773,22 @@ Answer:
             logger.info(f"Successfully generated {len(vectors)} embeddings out of {len(child_chunks)} chunks using batch processing")
             return vectors
             
+        except EmbeddingUnavailableError:
+            raise
         except Exception as e:
             logger.error(f"Batch embedding generation failed: {e}")
             # Fallback to individual processing
-            return await self._generate_embeddings_individual_fallback(child_chunks, clean_metadata, document)
+            return await self._generate_embeddings_individual_fallback(
+                child_chunks, clean_metadata, document, embedding_api_key
+            )
 
-    async def _generate_embeddings_individual_fallback(self, child_chunks: List[Dict], clean_metadata: Dict, document: Dict) -> List[Dict]:
+    async def _generate_embeddings_individual_fallback(
+        self,
+        child_chunks: List[Dict],
+        clean_metadata: Dict,
+        document: Dict,
+        embedding_api_key: str | None = None,
+    ) -> List[Dict]:
         """
         Fallback method for individual embedding generation when batch processing fails.
         """
@@ -774,7 +803,7 @@ Answer:
         tasks = []
         for i, child_chunk in enumerate(child_chunks):
             task = self._generate_single_embedding(
-                semaphore, child_chunk, i, clean_metadata, document
+                semaphore, child_chunk, i, clean_metadata, document, embedding_api_key
             )
             tasks.append(task)
         
@@ -795,10 +824,13 @@ Answer:
             logger.warning(f"Failed to generate embeddings for {failed_embeddings}/{len(child_chunks)} chunks")
         
         logger.info(f"Fallback processing generated {len(vectors)} embeddings")
+        if not vectors and failed_embeddings:
+            raise EmbeddingUnavailableError("No document embeddings were generated.")
         return vectors
 
     async def _generate_single_embedding(self, semaphore: asyncio.Semaphore, child_chunk: Dict, 
-                                       chunk_index: int, clean_metadata: Dict, document: Dict) -> Dict:
+                                       chunk_index: int, clean_metadata: Dict, document: Dict,
+                                       embedding_api_key: str | None = None) -> Dict:
         """
         Generate a single embedding with semaphore control for concurrency limiting.
         
@@ -814,7 +846,9 @@ Answer:
         """
         async with semaphore:
             try:
-                embedding = await embedding_service.get_embedding(child_chunk["content"])
+                embedding = await embedding_service.get_embedding(
+                    child_chunk["content"], api_key=embedding_api_key
+                )
                 
                 if embedding and len(embedding) > 0:
                     return {

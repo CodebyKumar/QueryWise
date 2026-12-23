@@ -147,6 +147,7 @@ class GeminiService:
         models_to_try.append(GENERATIVE_MODEL_NAME)
 
         for selected_model in models_to_try:
+            yielded_content = False
             try:
                 usage_tracker.increment()
                 config = types.GenerateContentConfig(safety_settings=self.safety_settings)
@@ -193,11 +194,14 @@ class GeminiService:
                 )
                 async for chunk in response_stream:
                     if chunk and chunk.text:
+                        yielded_content = True
                         yield chunk.text
                 return
             except Exception as e:
                 err_str = str(e)
                 logger.warning(f"Gemini streaming model '{selected_model}' failed: {e}")
+                if yielded_content:
+                    raise
                 if "API_KEY_INVALID" in err_str or "API key not valid" in err_str:
                     logger.error("Invalid Gemini API Key detected in streaming.")
                     break

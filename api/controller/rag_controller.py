@@ -3,6 +3,7 @@ from typing import Dict, Any, Optional, List
 import uuid
 
 from schema.rag_schema import DocumentPayload, QueryRequest, QueryResponse, SourceDocument
+from service.rag.embedding_service import EmbeddingUnavailableError
 from service.rag.rag_service import rag_service
 from service.features.file_processing_service import file_processing_service
 from service.features.user_documents_service import user_documents_service
@@ -14,6 +15,27 @@ logger = logging.getLogger(__name__)
 from lib.config import settings
 
 class RAGController:
+
+    async def _save_assistant_response(
+        self,
+        session_id: str,
+        username: str,
+        content: str,
+        sources: Optional[List[dict]] = None,
+        metadata: Optional[Dict[str, Any]] = None,
+        regenerate: bool = False,
+    ) -> None:
+        saved = False
+        if regenerate:
+            saved = await chat_session_service.replace_last_assistant_message(
+                session_id, username, content, sources, metadata
+            )
+        if not saved:
+            saved = await chat_session_service.add_message(
+                session_id, username, "assistant", content, sources, metadata
+            )
+        if not saved:
+            raise RuntimeError(f"Failed to persist assistant response for session {session_id}")
 
     def _resolve_and_log_key(self, api_keys: Dict[str, str], key_key: str, setting_key: Optional[str], provider_name: str, username: str) -> Optional[str]:
         """
@@ -150,6 +172,7 @@ class RAGController:
         logger.info(f"Document filter: {documents} (type: {type(documents)})")
         
         doc_selection = query_request.selected_documents if query_request.selected_documents is not None else documents
+        session_ready_to_save = False
         
         skip_vector_search = False
         if doc_selection is not None and len(doc_selection) == 0:
@@ -166,6 +189,14 @@ class RAGController:
                 if session and session.get('messages'):
                     chat_history = session['messages']
                     logger.info(f"Loaded {len(chat_history)} messages from chat history")
+                if query_request.regenerate and chat_history and chat_history[-1].get("role") == "assistant":
+                    chat_history = chat_history[:-1]
+                if not query_request.regenerate:
+                    if not await chat_session_service.add_message(session_id, username, "user", query):
+                        raise RuntimeError(f"Failed to persist user query for session {session_id}")
+                elif not session:
+                    raise RuntimeError(f"Cannot regenerate response for missing session {session_id}")
+                session_ready_to_save = bool(session)
             
             user_docs = []
             current_doc_descriptions = []
@@ -195,7 +226,8 @@ class RAGController:
                     top_k=retrieval_pool_size, 
                     username=username, 
                     documents=doc_selection,
-                    similarity_threshold=0.3
+                    similarity_threshold=0.3,
+                    embedding_api_key=api_keys.get("google_api_key"),
                 )
 
                 if retrieved_chunks:
@@ -240,10 +272,16 @@ class RAGController:
 
             # Check if we have no context at all
             if not final_context_chunks and not current_doc_descriptions and not query_request.db_connected:
-                return QueryResponse(
-                    answer="No active documents or database selected. Please select a document or connect a database to ask questions.",
-                    sources=[]
-                )
+                no_context_answer = "No active documents or database selected. Please select a document or connect a database to ask questions."
+                if session_id:
+                    await self._save_assistant_response(
+                        session_id,
+                        username,
+                        no_context_answer,
+                        sources=[],
+                        regenerate=query_request.regenerate,
+                    )
+                return QueryResponse(answer=no_context_answer, sources=[])
 
             # 3. Generate answer using refined context
             final_answer = await rag_service.generation_module(
@@ -251,7 +289,8 @@ class RAGController:
                 context_chunks=final_context_chunks, 
                 chat_history=chat_history, 
                 document_descriptions=current_doc_descriptions,
-                api_keys=api_keys
+                api_keys=api_keys,
+                response_style=response_style,
             )
             
             # 5. Format the sources strictly from matched vector chunks
@@ -285,16 +324,19 @@ class RAGController:
             thoughts_list.append("• Hybrid Synthesis: Integrated document passages and database knowledge into unified response.")
             thoughts_str = "\n".join(thoughts_list)
 
-            # Save to chat session if session_id provided
+            # Save the generated assistant response after the user turn was recorded.
             if session_id:
-                await chat_session_service.add_message(session_id, username, "user", query)
-                await chat_session_service.update_session_title_if_needed(session_id, username, query, api_keys)
-
                 sources_dict = [s.model_dump() for s in sources]
-                await chat_session_service.add_message(
-                    session_id, username, "assistant", final_answer, sources_dict,
-                    metadata={"thoughts": thoughts_str, "sql_query": db_sql_query, "db_connected": query_request.db_connected}
+                await self._save_assistant_response(
+                    session_id,
+                    username,
+                    final_answer,
+                    sources_dict,
+                    metadata={"thoughts": thoughts_str, "sql_query": db_sql_query, "db_connected": query_request.db_connected},
+                    regenerate=query_request.regenerate,
                 )
+                if not query_request.regenerate:
+                    await chat_session_service.update_session_title_if_needed(session_id, username, query, api_keys)
                 
             return QueryResponse(
                 answer=final_answer, 
@@ -306,6 +348,17 @@ class RAGController:
             
         except Exception as e:
             logger.error(f"Error in RAG flow for user '{user.get('username')}': {e}")
+            if session_id and session_ready_to_save:
+                try:
+                    await self._save_assistant_response(
+                        session_id,
+                        username,
+                        "❌ The assistant couldn't complete this response. Check the configured providers and retry.",
+                        metadata={"is_error": True},
+                        regenerate=query_request.regenerate,
+                    )
+                except Exception as save_error:
+                    logger.error(f"Failed to persist RAG error for session {session_id}: {save_error}")
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail="An error occurred while processing your query. Please try again.",
@@ -334,6 +387,7 @@ class RAGController:
         )
 
         doc_selection = query_request.selected_documents if query_request.selected_documents is not None else documents
+        session_ready_to_save = False
 
         skip_vector_search = False
         if doc_selection is not None and len(doc_selection) == 0:
@@ -348,6 +402,14 @@ class RAGController:
                 session = await chat_session_service.get_session(session_id, username)
                 if session and session.get('messages'):
                     chat_history = session['messages']
+                if query_request.regenerate and chat_history and chat_history[-1].get("role") == "assistant":
+                    chat_history = chat_history[:-1]
+                if not query_request.regenerate:
+                    if not await chat_session_service.add_message(session_id, username, "user", query):
+                        raise RuntimeError(f"Failed to persist user query for session {session_id}")
+                elif not session:
+                    raise RuntimeError(f"Cannot regenerate response for missing session {session_id}")
+                session_ready_to_save = bool(session)
             
             user_docs = []
             current_doc_descriptions = []
@@ -375,7 +437,8 @@ class RAGController:
                     top_k=retrieval_pool_size, 
                     username=username, 
                     documents=doc_selection,
-                    similarity_threshold=0.3
+                    similarity_threshold=0.3,
+                    embedding_api_key=api_keys.get("google_api_key"),
                 )
 
                 if retrieved_chunks:
@@ -418,7 +481,16 @@ class RAGController:
 
             if not final_context_chunks and not current_doc_descriptions and not query_request.db_connected:
                 yield f"data: {json.dumps({'type': 'metadata', 'sources': [], 'thoughts': '', 'sql_query': None})}\n\n"
-                yield f"data: {json.dumps({'type': 'chunk', 'text': 'No active documents or database selected. Please select a document or connect a database to ask questions.'})}\n\n"
+                no_context_answer = 'No active documents or database selected. Please select a document or connect a database to ask questions.'
+                if session_id:
+                    await self._save_assistant_response(
+                        session_id,
+                        username,
+                        no_context_answer,
+                        sources=[],
+                        regenerate=query_request.regenerate,
+                    )
+                yield f"data: {json.dumps({'type': 'chunk', 'text': no_context_answer})}\n\n"
                 yield f"data: {json.dumps({'type': 'done'})}\n\n"
                 return
 
@@ -462,25 +534,44 @@ class RAGController:
                 context_chunks=final_context_chunks, 
                 chat_history=chat_history, 
                 document_descriptions=current_doc_descriptions,
-                api_keys=api_keys
+                api_keys=api_keys,
+                response_style=response_style,
             ):
                 full_answer += chunk
                 yield f"data: {json.dumps({'type': 'chunk', 'text': chunk})}\n\n"
 
-            # Save full conversation to chat session history
+            # Persist the assistant turn after the full response has been generated.
             if session_id:
-                await chat_session_service.add_message(session_id, username, "user", query)
-                await chat_session_service.update_session_title_if_needed(session_id, username, query, api_keys)
-                await chat_session_service.add_message(
-                    session_id, username, "assistant", full_answer, sources_dict,
-                    metadata={"thoughts": thoughts_str, "sql_query": db_sql_query, "db_connected": query_request.db_connected}
+                await self._save_assistant_response(
+                    session_id,
+                    username,
+                    full_answer,
+                    sources_dict,
+                    metadata={"thoughts": thoughts_str, "sql_query": db_sql_query, "db_connected": query_request.db_connected},
+                    regenerate=query_request.regenerate,
                 )
+                if not query_request.regenerate:
+                    await chat_session_service.update_session_title_if_needed(session_id, username, query, api_keys)
             
             yield f"data: {json.dumps({'type': 'done'})}\n\n"
 
         except Exception as e:
             logger.error(f"Error in streaming RAG flow for user '{user.get('username')}': {e}")
-            yield f"data: {json.dumps({'type': 'chunk', 'text': '❌ An error occurred while generating the response.'})}\n\n"
+            error_message = "The assistant couldn't complete this response. Check the configured providers and retry."
+            if isinstance(e, EmbeddingUnavailableError):
+                error_message = str(e)
+            if session_id and session_ready_to_save:
+                try:
+                    await self._save_assistant_response(
+                        session_id,
+                        username,
+                        f"❌ {error_message}",
+                        metadata={"is_error": True},
+                        regenerate=query_request.regenerate,
+                    )
+                except Exception as save_error:
+                    logger.error(f"Failed to persist streaming error for session {session_id}: {save_error}")
+            yield f"data: {json.dumps({'type': 'error', 'message': error_message})}\n\n"
             yield f"data: {json.dumps({'type': 'done'})}\n\n"
 
     async def upload_and_index_file(
@@ -544,6 +635,7 @@ class RAGController:
         2. Save document metadata to MongoDB (User Documents) with the generated IDs.
         """
         username = user.get('username')
+        api_keys = user.get('api_keys', {})
         
         # Determine filename if not provided
         if not filename:
@@ -566,7 +658,10 @@ class RAGController:
             
             # 2. Run Indexing Module
             # This handles chunking, embedding, and storing in Pinecone/Parent Store
-            index_result = await rag_service.indexing_module(indexing_input)
+            embedding_api_key = api_keys.get('google_api_key') or settings.google_api_key
+            index_result = await rag_service.indexing_module(
+                indexing_input, embedding_api_key=embedding_api_key
+            )
             
             chunk_ids = index_result.get("chunk_ids", [])
             parent_ids = index_result.get("parent_ids", [])

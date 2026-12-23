@@ -39,7 +39,7 @@ class ChatSessionService:
             return session
         except Exception as e:
             logger.error(f"Error creating session: {e}")
-            return {}
+            raise
     
     async def get_user_sessions(self, username: str) -> List[Dict[str, Any]]:
         """Get all sessions for a specific user."""
@@ -104,6 +104,51 @@ class ChatSessionService:
             return result.modified_count > 0
         except Exception as e:
             logger.error(f"Error adding message to {session_id}: {e}")
+            return False
+
+    async def replace_last_assistant_message(
+        self, session_id: str, username: str, content: str,
+        sources: Optional[List[dict]] = None, metadata: Optional[Dict[str, Any]] = None
+    ) -> bool:
+        """Replace the latest assistant message without changing the user turn."""
+        try:
+            collection = await self.get_collection()
+            session = await collection.find_one(
+                {"session_id": session_id, "username": username},
+                {"messages": 1}
+            )
+            messages = session.get("messages", []) if session else []
+            if not messages or messages[-1].get("role") != "assistant":
+                return False
+
+            message = {
+                "role": "assistant",
+                "content": content,
+                "timestamp": datetime.now().isoformat(),
+                "sources": sources
+            }
+            if metadata:
+                message["metadata"] = metadata
+
+            last_index = len(messages) - 1
+            result = await collection.update_one(
+                {
+                    "$and": [
+                        {"session_id": session_id, "username": username},
+                        {"messages": {"$size": len(messages)}},
+                        {f"messages.{last_index}": messages[-1]}
+                    ]
+                },
+                {
+                    "$set": {
+                        f"messages.{last_index}": message,
+                        "updated_at": datetime.now().isoformat()
+                    }
+                }
+            )
+            return result.modified_count > 0
+        except Exception as e:
+            logger.error(f"Error replacing latest assistant message in {session_id}: {e}")
             return False
             
     async def update_session_title_if_needed(self, session_id: str, username: str, content: str, api_keys: Dict[str, str] = {}):
